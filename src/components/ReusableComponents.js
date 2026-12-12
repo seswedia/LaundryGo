@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Image, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  Image,
+  StyleSheet,
+  useWindowDimensions,
+} from 'react-native';
 import { useTheme } from '../context/AppContext';
 
 export function CustomButton({
@@ -10,6 +18,8 @@ export function CustomButton({
   style,
 }) {
   const { theme } = useTheme();
+  const { width } = useWindowDimensions();
+  const isCompact = width < 420;
 
   let bg = theme.primary;
   let borderColor = theme.primary;
@@ -36,6 +46,7 @@ export function CustomButton({
       activeOpacity={0.82}
       style={[
         styles.btn,
+        isCompact && styles.btnCompact,
         {
           backgroundColor: bg,
           borderColor,
@@ -44,7 +55,10 @@ export function CustomButton({
         style,
       ]}
     >
-      <Text style={[styles.btnText, { color }]} numberOfLines={1}>
+      <Text
+        style={[styles.btnText, isCompact && styles.btnTextCompact, { color }]}
+        numberOfLines={2}
+      >
         {title}
       </Text>
     </TouchableOpacity>
@@ -131,6 +145,8 @@ export function CardItem({
   footer,
 }) {
   const { theme } = useTheme();
+  const { width } = useWindowDimensions();
+  const isCompact = width < 480;
 
   const normalized = String(badge || '').toLowerCase();
   let badgeBg = theme.warningSoft;
@@ -157,12 +173,16 @@ export function CardItem({
       {imageUri ? (
         <Image
           source={{ uri: imageUri }}
-          style={[styles.cardCover, { backgroundColor: theme.surfaceSoft }]}
+          style={[
+            styles.cardCover,
+            isCompact && { height: 130 },
+            { backgroundColor: theme.surfaceSoft },
+          ]}
           resizeMode="cover"
         />
       ) : null}
 
-      <View style={styles.cardBody}>
+      <View style={[styles.cardBody, isCompact && { padding: 14 }]}>
         <View style={styles.cardHeader}>
           <Text style={[styles.cardTitle, { color: theme.text }]}>{title}</Text>
           {badge ? (
@@ -199,11 +219,14 @@ export function CardItem({
 
 export function TopBar({ title, subtitle, onBack, rightTitle, onRightPress }) {
   const { theme, toggleTheme } = useTheme();
+  const { width } = useWindowDimensions();
+  const isCompact = width < 480;
 
   return (
     <View
       style={[
         styles.topBar,
+        isCompact && styles.topBarCompact,
         {
           backgroundColor: theme.surface,
           borderColor: theme.border,
@@ -213,18 +236,36 @@ export function TopBar({ title, subtitle, onBack, rightTitle, onRightPress }) {
     >
       <View style={styles.topLeft}>
         {onBack ? (
-          <TouchableOpacity onPress={onBack} style={styles.pillBtn}>
+          <TouchableOpacity
+            onPress={onBack}
+            style={[styles.pillBtn, { backgroundColor: theme.surfaceSoft }]}
+          >
             <Text style={[styles.pillText, { color: theme.primaryDark }]}>← Kembali</Text>
           </TouchableOpacity>
         ) : (
           <View style={[styles.brandBadge, { backgroundColor: theme.accentSoft }]}>
-            <Text style={[styles.brandTag, { color: theme.accent }]}>LAUNDRYGO ATELIER</Text>
+            <Text
+              style={[styles.brandTag, { color: theme.accent }]}
+              numberOfLines={1}
+            >
+              LAUNDRYGO
+            </Text>
           </View>
         )}
-        <View>
-          <Text style={[styles.topTitle, { color: theme.text }]}>{title}</Text>
+        <View style={styles.topTitleGroup}>
+          <Text
+            style={[styles.topTitle, isCompact && { fontSize: 16 }, { color: theme.text }]}
+            numberOfLines={2}
+          >
+            {title}
+          </Text>
           {subtitle ? (
-            <Text style={[styles.topSubtitle, { color: theme.textMuted }]}>{subtitle}</Text>
+            <Text
+              style={[styles.topSubtitle, { color: theme.textMuted }]}
+              numberOfLines={2}
+            >
+              {subtitle}
+            </Text>
           ) : null}
         </View>
       </View>
@@ -234,8 +275,8 @@ export function TopBar({ title, subtitle, onBack, rightTitle, onRightPress }) {
           onPress={toggleTheme}
           style={[styles.pillBtn, { backgroundColor: theme.surfaceSoft }]}
         >
-          <Text style={[styles.pillText, { color: theme.text }]}>
-            {theme.mode === 'light' ? 'Mode Gelap' : 'Mode Terang'}
+          <Text style={[styles.pillText, { color: theme.text }]} numberOfLines={1}>
+            {theme.mode === 'light' ? 'Gelap' : 'Terang'}
           </Text>
         </TouchableOpacity>
         {rightTitle && onRightPress ? (
@@ -243,7 +284,12 @@ export function TopBar({ title, subtitle, onBack, rightTitle, onRightPress }) {
             onPress={onRightPress}
             style={[styles.pillBtn, { backgroundColor: theme.primary }]}
           >
-            <Text style={[styles.pillText, { color: theme.primaryText }]}>{rightTitle}</Text>
+            <Text
+              style={[styles.pillText, { color: theme.primaryText }]}
+              numberOfLines={1}
+            >
+              {rightTitle}
+            </Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -257,45 +303,63 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: 10,
     paddingVertical: 14,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     borderRadius: 18,
     borderWidth: 1,
+    width: '100%',
+  },
+  topBarCompact: {
+    paddingVertical: 12,
+    paddingHorizontal: 12,
   },
   topLeft: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
+    flex: 1,
+    minWidth: 0,
+  },
+  topTitleGroup: {
+    flex: 1,
+    minWidth: 140,
   },
   brandBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 999,
+    flexShrink: 0,
   },
   brandTag: {
     fontWeight: '700',
     fontSize: 11,
-    letterSpacing: 1.1,
+    letterSpacing: 0.8,
   },
   topTitle: {
     fontWeight: '700',
     fontSize: 18,
+    flexShrink: 1,
   },
   topSubtitle: {
     fontSize: 12,
     marginTop: 2,
+    lineHeight: 17,
+    flexShrink: 1,
   },
   topActions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
+    flexShrink: 0,
   },
   pillBtn: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 11,
     paddingVertical: 7,
     borderRadius: 999,
+    flexShrink: 0,
   },
   pillText: {
     fontWeight: '600',
@@ -305,6 +369,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 1,
     overflow: 'hidden',
+    width: '100%',
   },
   cardCover: {
     width: '100%',
@@ -315,19 +380,22 @@ const styles = StyleSheet.create({
   },
   cardHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    gap: 10,
+    gap: 8,
   },
   cardTitle: {
     fontSize: 16,
     fontWeight: '700',
     flex: 1,
+    minWidth: 140,
   },
   cardSub: {
     fontSize: 13,
     marginTop: 6,
     lineHeight: 20,
+    flexShrink: 1,
   },
   metaBox: {
     marginTop: 12,
@@ -338,11 +406,13 @@ const styles = StyleSheet.create({
   cardMeta: {
     fontSize: 13,
     fontWeight: '700',
+    flexShrink: 1,
   },
   badge: {
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
+    flexShrink: 0,
   },
   badgeText: {
     fontSize: 11,
@@ -350,12 +420,14 @@ const styles = StyleSheet.create({
   },
   inputGroup: {
     marginTop: 12,
+    width: '100%',
   },
   inputLabel: {
     fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 0.8,
+    letterSpacing: 0.6,
     marginBottom: 6,
+    flexShrink: 1,
   },
   inputWrapper: {
     flexDirection: 'row',
@@ -363,10 +435,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 12,
     paddingRight: 8,
+    width: '100%',
+    overflow: 'hidden',
   },
   inputField: {
     flex: 1,
-    paddingHorizontal: 14,
+    minWidth: 0,
+    paddingHorizontal: 12,
     paddingVertical: 11,
     fontSize: 14,
   },
@@ -374,10 +449,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: 10,
+    paddingHorizontal: 9,
     paddingVertical: 6,
     borderRadius: 8,
     borderWidth: 1,
+    flexShrink: 0,
   },
   eyeSymbol: {
     fontSize: 13,
@@ -389,14 +465,24 @@ const styles = StyleSheet.create({
   },
   btn: {
     paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     borderRadius: 12,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    minHeight: 44,
+  },
+  btnCompact: {
+    paddingVertical: 10,
+    paddingHorizontal: 10,
   },
   btnText: {
     fontWeight: '700',
     fontSize: 14,
+    textAlign: 'center',
+    flexShrink: 1,
+  },
+  btnTextCompact: {
+    fontSize: 13,
   },
 });

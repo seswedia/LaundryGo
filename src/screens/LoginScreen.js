@@ -1,11 +1,20 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  useWindowDimensions,
+} from 'react-native';
 import { useAuth, useTheme } from '../context/AppContext';
 import { CustomButton, CustomInput, TopBar } from '../components/ReusableComponents';
 
 export default function LoginScreen({ onSuccess }) {
   const { login, registerAccount, resetPasswordByEmail } = useAuth();
   const { theme } = useTheme();
+  const { width } = useWindowDimensions();
+  const isCompact = width < 480;
 
   const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
   const [name, setName] = useState('');
@@ -79,7 +88,13 @@ export default function LoginScreen({ onSuccess }) {
   };
 
   return (
-    <ScrollView contentContainerStyle={[styles.page, { backgroundColor: theme.bg }]}>
+    <ScrollView
+      contentContainerStyle={[
+        styles.page,
+        isCompact && styles.pageCompact,
+        { backgroundColor: theme.bg },
+      ]}
+    >
       <View style={styles.inner}>
         <TopBar
           title="LaundryGo"
@@ -89,6 +104,7 @@ export default function LoginScreen({ onSuccess }) {
         <View
           style={[
             styles.authCard,
+            isCompact && styles.authCardCompact,
             {
               backgroundColor: theme.surface,
               borderColor: theme.border,
@@ -104,7 +120,7 @@ export default function LoginScreen({ onSuccess }) {
                 setMode('login');
                 setErr('');
               }}
-              style={{ flex: 1 }}
+              style={{ flex: 1, minWidth: 110 }}
             />
             <CustomButton
               title="Daftar Akun"
@@ -116,13 +132,21 @@ export default function LoginScreen({ onSuccess }) {
                 setErr('');
                 setInfoMsg('');
               }}
-              style={{ flex: 1 }}
+              style={{ flex: 1, minWidth: 110 }}
             />
           </View>
 
           {mode === 'login' ? (
             <>
-              <Text style={[styles.heading, { color: theme.text }]}>Masuk ke Akun</Text>
+              <Text
+                style={[
+                  styles.heading,
+                  isCompact && { fontSize: 17 },
+                  { color: theme.text },
+                ]}
+              >
+                Masuk ke Akun
+              </Text>
               <Text style={[styles.subText, { color: theme.textMuted }]}>
                 Akun pelanggan otomatis masuk ke halaman pengguna; akun admin (admin@laundrygo.com • sandi admin123) otomatis masuk ke halaman admin.
               </Text>
@@ -132,6 +156,7 @@ export default function LoginScreen({ onSuccess }) {
                 value={email}
                 onChangeText={setEmail}
                 placeholder="nama@email.com"
+                keyboardType="email-address"
               />
 
               <CustomInput
@@ -172,7 +197,15 @@ export default function LoginScreen({ onSuccess }) {
 
           {mode === 'register' ? (
             <>
-              <Text style={[styles.heading, { color: theme.text }]}>Buat Akun Baru</Text>
+              <Text
+                style={[
+                  styles.heading,
+                  isCompact && { fontSize: 17 },
+                  { color: theme.text },
+                ]}
+              >
+                Buat Akun Baru
+              </Text>
               <Text style={[styles.subText, { color: theme.textMuted }]}>
                 Daftar akun baru untuk langsung masuk ke halaman pengguna dan memesan layanan laundry.
               </Text>
@@ -189,6 +222,7 @@ export default function LoginScreen({ onSuccess }) {
                 value={email}
                 onChangeText={setEmail}
                 placeholder="sandiaga@gmail.com"
+                keyboardType="email-address"
               />
 
               <CustomInput
@@ -226,7 +260,15 @@ export default function LoginScreen({ onSuccess }) {
 
           {mode === 'forgot' ? (
             <>
-              <Text style={[styles.heading, { color: theme.text }]}>Lupa Password</Text>
+              <Text
+                style={[
+                  styles.heading,
+                  isCompact && { fontSize: 17 },
+                  { color: theme.text },
+                ]}
+              >
+                Lupa Password
+              </Text>
               <Text style={[styles.subText, { color: theme.textMuted }]}>
                 Masukkan email akun terdaftar atau email pelanggan yang ada di Supabase untuk mengatur ulang kata sandi.
               </Text>
@@ -236,6 +278,7 @@ export default function LoginScreen({ onSuccess }) {
                 value={resetEmail}
                 onChangeText={setResetEmail}
                 placeholder="contoh: sandiaga@gmail.com atau admin@laundrygo.com"
+                keyboardType="email-address"
               />
 
               <CustomInput
@@ -286,6 +329,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: 18,
   },
+  pageCompact: {
+    padding: 12,
+  },
   inner: {
     width: '100%',
     maxWidth: 640,
@@ -296,38 +342,52 @@ const styles = StyleSheet.create({
     padding: 22,
     borderRadius: 20,
     borderWidth: 1,
+    width: '100%',
+  },
+  authCardCompact: {
+    padding: 15,
+    borderRadius: 16,
   },
   modeRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 10,
-    marginBottom: 18,
+    marginBottom: 16,
   },
   heading: {
     fontSize: 19,
     fontWeight: '700',
+    flexShrink: 1,
   },
   subText: {
     fontSize: 13,
-    marginTop: 4,
+    marginTop: 6,
     lineHeight: 19,
+    flexShrink: 1,
   },
   forgotLinkBtn: {
     alignSelf: 'flex-end',
     marginTop: 10,
     paddingVertical: 4,
+    maxWidth: '100%',
   },
   forgotLinkText: {
     fontSize: 12,
     fontWeight: '700',
+    flexShrink: 1,
   },
   errText: {
     fontSize: 13,
     fontWeight: '600',
     marginTop: 10,
+    lineHeight: 19,
+    flexShrink: 1,
   },
   okText: {
     fontSize: 13,
     fontWeight: '600',
     marginTop: 10,
+    lineHeight: 19,
+    flexShrink: 1,
   },
 });

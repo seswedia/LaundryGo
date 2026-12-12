@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Image, Platform, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  ScrollView,
+  Image,
+  Platform,
+  StyleSheet,
+  useWindowDimensions,
+} from 'react-native';
 import { useAuth, useTheme, LAUNDRY_BANK_INFO } from '../context/AppContext';
 import { CustomButton, CustomInput, TopBar } from '../components/ReusableComponents';
 import { SUPABASE_URL } from '../config/supabase';
@@ -13,6 +21,8 @@ const SAMPLE_AVATARS = [
 export default function ProfileScreen({ onBack, onLogout }) {
   const { user, updateProfile, updatePassword } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { width } = useWindowDimensions();
+  const isCompact = width < 480;
 
   const [name, setName] = useState(user?.name || 'Pelanggan LaundryGo');
   const [phone, setPhone] = useState(user?.phone || '');
@@ -114,7 +124,13 @@ export default function ProfileScreen({ onBack, onLogout }) {
   };
 
   return (
-    <ScrollView contentContainerStyle={[styles.page, { backgroundColor: theme.bg }]}>
+    <ScrollView
+      contentContainerStyle={[
+        styles.page,
+        isCompact && styles.pageCompact,
+        { backgroundColor: theme.bg },
+      ]}
+    >
       <View style={styles.inner}>
         <TopBar
           title="Profil & Pengaturan"
@@ -125,6 +141,7 @@ export default function ProfileScreen({ onBack, onLogout }) {
         <View
           style={[
             styles.card,
+            isCompact && styles.cardCompact,
             { backgroundColor: theme.surface, borderColor: theme.border },
           ]}
         >
@@ -187,7 +204,7 @@ export default function ProfileScreen({ onBack, onLogout }) {
                   setAvatarUri(url);
                   setFeedback('');
                 }}
-                style={{ flex: 1 }}
+                style={{ flex: 1, minWidth: 85 }}
               />
             ))}
           </View>
@@ -318,6 +335,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: 18,
   },
+  pageCompact: {
+    padding: 12,
+  },
   inner: {
     width: '100%',
     maxWidth: 780,
@@ -328,40 +348,48 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 18,
     borderWidth: 1,
+    width: '100%',
+  },
+  cardCompact: {
+    padding: 14,
+    borderRadius: 16,
   },
   avatarSection: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 16,
+    gap: 14,
   },
   avatarCircle: {
-    width: 96,
-    height: 96,
+    width: 84,
+    height: 84,
     borderRadius: 999,
     borderWidth: 2.5,
     overflow: 'hidden',
+    flexShrink: 0,
   },
   avatarFallback: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   initialsText: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '700',
   },
   avatarInfo: {
     flex: 1,
-    minWidth: 210,
+    minWidth: 180,
   },
   heading: {
     fontSize: 19,
     fontWeight: '700',
+    flexShrink: 1,
   },
   infoLine: {
     fontSize: 13,
     marginTop: 5,
     lineHeight: 20,
+    flexShrink: 1,
   },
   avatarBtnRow: {
     flexDirection: 'row',
@@ -372,11 +400,13 @@ const styles = StyleSheet.create({
   presetLabel: {
     fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 0.8,
+    letterSpacing: 0.6,
     marginTop: 14,
+    flexShrink: 1,
   },
   presetRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
     marginTop: 6,
   },
@@ -384,6 +414,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     marginTop: 18,
+    flexShrink: 1,
   },
   divider: {
     height: 1,
@@ -394,10 +425,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     marginTop: 10,
+    lineHeight: 19,
+    flexShrink: 1,
   },
   okText: {
     fontSize: 13,
     fontWeight: '600',
     marginTop: 10,
+    lineHeight: 19,
+    flexShrink: 1,
   },
 });
